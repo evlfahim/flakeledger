@@ -1,0 +1,28 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #0f1115; color: #e6e8ee; }
+header { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid #23262f; }
+h1 { font-size: 1.4rem; margin: 0; }
+.subtitle { color: #8a8f9e; font-size: 0.85rem; flex: 1; }
+button { background: #2a2f3a; color: #e6e8ee; border: 1px solid #3a4050; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; }
+button:hover { background: #343a48; }
+button.primary { background: #3b82f6; border-color: #3b82f6; }
+button.danger { background: #7f1d1d; border-color: #7f1d1d; }
+main { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+.card { background: #171a21; border: 1px solid #23262f; border-radius: 10px; padding: 1rem; }
+.card .n { font-size: 1.8rem; font-weight: 700; }
+.card .l { color: #8a8f9e; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+h2 { font-size: 1rem; color: #b8bdc9; text-transform: uppercase; letter-spacing: 0.05em; margin: 1.5rem 0 0.5rem; }
+table { width: 100%; border-collapse: collapse; background: #171a21; border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid #23262f; font-size: 0.9rem; }
+th { color: #8a8f9e; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+.badge.quarantine { background: #78350f; color: #fcd34d; }
+.badge.fix { background: #7f1d1d; color: #fca5a5; }
+.badge.ok { background: #14532d; color: #86efac; }
+.score { font-variant-numeric: tabular-nums; }
+.muted { color: #8a8f9e; }
+.empty { color: #8a8f9e; padding: 1rem; background: #171a21; border-radius: 10px; border: 1px dashed #2a2f3a; }
+.actions { display: flex; gap: 0.4rem; }

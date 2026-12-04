@@ -22,7 +22,10 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "cli": "tsx src/cli/index.ts",
-    "dashboard": "vite"
+    "dashboard": "tsx src/web/server.ts",
+    "build:web": "vite build",
+    "dashboard:dev": "vite",
+    "dashboard:build": "vite build"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",

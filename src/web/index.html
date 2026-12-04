@@ -4,9 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FlakeLedger</title>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <header>
+      <h1>FlakeLedger</h1>
+      <div class="subtitle">local-first flaky-test ledger</div>
+      <button id="refresh">Refresh</button>
+    </header>
+    <main>
+      <section id="summary" class="cards"></section>
+      <section>
+        <h2>Flaky tests</h2>
+        <div id="verdicts"></div>
+      </section>
+      <section>
+        <h2>Quarantine <span id="q-count"></span></h2>
+        <div id="quarantine"></div>
+      </section>
+      <section>
+        <h2>Recent runs</h2>
+        <div id="runs"></div>
+      </section>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
