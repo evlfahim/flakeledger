@@ -30,4 +30,4 @@ VS Code plugin: wrap @flakeledger/core in a thin extension (commands + status ba
 - [x] 8. Build local web dashboard (Vite + vanilla TS or React) reading the same SQLite ledger
 - [x] 9. Add dashboard view: flaky tests ranked by score with quarantine/fix action button
 - [x] 10. Add end-to-end test: sample JUnit XML in, verdict out, quarantine state persisted
-- [ ] 11. Write README with install, run, ingest, report, dashboard, and VS Code plugin path
+- [x] 11. Write README with install, run, ingest, report, dashboard, and VS Code plugin path
