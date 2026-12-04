@@ -1,7 +1,12 @@
 interface Verdict { testName: string; className?: string; failRate: number; retryPassRate: number; currentStreak: number; totalRuns: number; score: number; action: 'quarantine'|'fix'|'ok'; reason: string; }
 interface QuarantineEntry { testName: string; className?: string; quarantinedAt: string; reason: string; consecutivePasses: number; autoReleaseAfter: number; releasedAt?: string; }
 interface Run { id: number; source: string; suite: string | null; startedAt: string; finishedAt: string | null; }
+interface HistoryEntry { name: string; className?: string; status: string; durationMs?: number; message?: string; }
 interface Data { summary: { total: number; flaky: number; quarantined: number; runs: number; clean: boolean }; verdicts: Verdict[]; quarantine: QuarantineEntry[]; runs: Run[]; }
+
+type SortKey = 'score' | 'failRate' | 'totalRuns' | 'name';
+let sortKey: SortKey = 'score';
+let expanded = new Set<string>();
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -13,6 +18,7 @@ async function api(path: string, opts?: RequestInit) {
 
 function fmtPct(n: number) { return (n * 100).toFixed(0) + '%'; }
 function fmtTime(iso: string) { try { return new Date(iso).toLocaleString(); } catch { return iso; } }
+function key(v: { testName: string; className?: string }) { return `${v.className ?? ''}::${v.testName}`; }
 
 function renderSummary(d: Data) {
   const s = d.summary;
@@ -21,12 +27,28 @@ function renderSummary(d: Data) {
   ].map(([l, n]) => `<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
 }
 
-function renderVerdicts(d: Data) {
+function sortVerdicts(v: Verdict[]): Verdict[] {
+  const arr = [...v];
+  arr.sort((a, b) => {
+    if (sortKey === 'name') return a.testName.localeCompare(b.testName);
+    return (b[sortKey] as number) - (a[sortKey] as number);
+  });
+  return arr;
+}
+
+function renderSortControls() {
+  const el = $('sort-controls');
+  const opts: Array<[SortKey, string]> = [['score', 'Score'], ['failRate', 'Fail rate'], ['totalRuns', 'Runs'], ['name', 'Name']];
+  el.innerHTML = opts.map(([k, l]) => `<button class="${sortKey === k ? 'active' : ''}" data-sort="${k}">${l}</button>`).join('');
+  el.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((b) => b.addEventListener('click', () => { sortKey = b.dataset.sort as SortKey; load(); }));
+}
+
+async function renderVerdicts(d: Data) {
   const el = $('verdicts');
-  const flaky = d.verdicts.filter((v) => v.action !== 'ok');
+  const flaky = sortVerdicts(d.verdicts.filter((v) => v.action !== 'ok'));
   if (flaky.length === 0) { el.innerHTML = '<div class="empty">No flaky tests.</div>'; return; }
   el.innerHTML = `<table><thead><tr><th>Test</th><th>Action</th><th>Score</th><th>Fail rate</th><th>Retry-pass</th><th>Streak</th><th>Runs</th><th></th></tr></thead><tbody>` +
-    flaky.map((v) => `<tr>
+    flaky.map((v) => `<tr data-key="${escapeAttr(key(v))}">
       <td><strong>${escapeHtml(v.testName)}</strong>${v.className ? `<div class="muted">${escapeHtml(v.className)}</div>` : ''}<div class="muted">${escapeHtml(v.reason)}</div></td>
       <td><span class="badge ${v.action}">${v.action}</span></td>
       <td class="score">${v.score.toFixed(2)}</td>
@@ -35,12 +57,32 @@ function renderVerdicts(d: Data) {
       <td>${v.currentStreak > 0 ? '+' : ''}${v.currentStreak}</td>
       <td>${v.totalRuns}</td>
       <td class="actions">
-        ${v.action !== 'ok' ? `<button class="primary" data-q="${escapeAttr(v.testName)}" data-c="${escapeAttr(v.className ?? '')}">Quarantine</button>` : ''}
+        <button class="primary" data-q="${escapeAttr(v.testName)}" data-c="${escapeAttr(v.className ?? '')}" data-a="${v.action}">${v.action === 'quarantine' ? 'Quarantine' : 'Fix'}</button>
+        <button class="ghost" data-h="${escapeAttr(v.testName)}" data-c="${escapeAttr(v.className ?? '')}">History</button>
       </td>
-    </tr>`).join('') + '</tbody></table>';
+    </tr><tr class="detail" data-detail="${escapeAttr(key(v))}" style="display:none"><td colspan="8"><div class="history" data-history="${escapeAttr(key(v))}">Loading…</div></td></tr>`).join('') + '</tbody></table>';
+
   el.querySelectorAll<HTMLButtonElement>('button[data-q]').forEach((b) => b.addEventListener('click', async () => {
     await api('/api/quarantine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testName: b.dataset.q, className: b.dataset.c || undefined, reason: 'quarantined from dashboard' }) });
     load();
+  }));
+  el.querySelectorAll<HTMLButtonElement>('button[data-h]').forEach((b) => b.addEventListener('click', async () => {
+    const k = key({ testName: b.dataset.h!, className: b.dataset.c || undefined });
+    const detail = el.querySelector<HTMLTableRowElement>(`tr.detail[data-detail="${CSS.escape(k)}"]`);
+    const historyEl = detail?.querySelector<HTMLElement>('.history');
+    if (!detail || !historyEl) return;
+    if (detail.style.display !== 'none') { detail.style.display = 'none'; expanded.delete(k); return; }
+    detail.style.display = '';
+    expanded.add(k);
+    historyEl.textContent = 'Loading…';
+    try {
+      const qs = new URLSearchParams({ testName: b.dataset.h! });
+      if (b.dataset.c) qs.set('className', b.dataset.c);
+      const data = await api(`/api/history?${qs}`) as { history: HistoryEntry[] };
+      if (data.history.length === 0) { historyEl.innerHTML = '<div class="muted">No history.</div>'; return; }
+      historyEl.innerHTML = '<table class="mini"><thead><tr><th>Status</th><th>Duration</th><th>Message</th></tr></thead><tbody>' +
+        data.history.slice().reverse().map((h) => `<tr><td><span class="badge ${h.status === 'pass' ? 'ok' : h.status === 'fail' || h.status === 'error' ? 'fix' : 'quarantine'}">${escapeHtml(h.status)}</span></td><td>${h.durationMs != null ? h.durationMs.toFixed(0) + 'ms' : '—'}</td><td class="muted">${escapeHtml(h.message ?? '')}</td></tr>`).join('') + '</tbody></table>';
+    } catch (e: any) { historyEl.innerHTML = `<div class="muted">Error: ${escapeHtml(e.message)}</div>`; }
   }));
 }
 
@@ -75,7 +117,7 @@ function escapeAttr(s: string) { return escapeHtml(s); }
 async function load() {
   try {
     const d = await api('/api/data') as Data;
-    renderSummary(d); renderVerdicts(d); renderQuarantine(d); renderRuns(d);
+    renderSummary(d); renderSortControls(); await renderVerdicts(d); renderQuarantine(d); renderRuns(d);
   } catch (e: any) {
     $('verdicts').innerHTML = `<div class="empty">Error: ${escapeHtml(e.message)}</div>`;
   }

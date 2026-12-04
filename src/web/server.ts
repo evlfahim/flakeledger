@@ -64,6 +64,17 @@ const server = createServer(async (req, res) => {
     catch (e: any) { send(res, 500, JSON.stringify({ error: e.message })); }
     return;
   }
+  if (path === '/api/history' && req.method === 'GET') {
+    const testName = url.searchParams.get('testName');
+    const className = url.searchParams.get('className') ?? undefined;
+    if (!testName) return send(res, 400, JSON.stringify({ error: 'testName required' }));
+    const ledger = new Ledger({ path: dbPath });
+    try {
+      const history = ledger.getHistory(testName, className).slice(-50);
+      send(res, 200, JSON.stringify({ history }));
+    } finally { ledger.close(); }
+    return;
+  }
   if (path === '/api/quarantine' && req.method === 'POST') {
     const body = await readBody(req);
     if (!body.testName) return send(res, 400, JSON.stringify({ error: 'testName required' }));

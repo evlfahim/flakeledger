@@ -26,3 +26,11 @@ tr:last-child td { border-bottom: none; }
 .muted { color: #8a8f9e; }
 .empty { color: #8a8f9e; padding: 1rem; background: #171a21; border-radius: 10px; border: 1px dashed #2a2f3a; }
 .actions { display: flex; gap: 0.4rem; }
+
+.sort-controls { display: inline-flex; gap: 0.3rem; margin-left: 0.5rem; vertical-align: middle; }
+.sort-controls button { font-size: 0.7rem; padding: 0.2rem 0.5rem; text-transform: none; letter-spacing: 0; }
+.sort-controls button.active { background: #3b82f6; border-color: #3b82f6; }
+button.ghost { background: transparent; border-color: #3a4050; color: #b8bdc9; }
+tr.detail td { background: #12141a; padding: 0.5rem 0.75rem; }
+table.mini { background: transparent; border-radius: 0; }
+table.mini th, table.mini td { padding: 0.3rem 0.5rem; font-size: 0.8rem; border-bottom: 1px solid #1d2028; }
