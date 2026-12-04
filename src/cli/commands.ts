@@ -18,6 +18,7 @@ export function cmdIngest(file: string, ctx: CliContext): number {
   const ledger = new Ledger({ path: ctx.ledgerPath });
   try {
     const id = ledger.addRun(run);
+    for (const t of ledger.listTests()) ledger.evaluateAndQuarantine(t.name, t.className);
     ledger.syncAllQuarantine();
     if (ctx.json) {
       ctx.out(JSON.stringify({ runId: id, source: run.source, suite: run.suite ?? null, results: run.results.length }, null, 2));

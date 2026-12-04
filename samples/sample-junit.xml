@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="sample" tests="3" failures="1">
+    <testcase classname="auth" name="login-works" time="0.01"/>
+    <testcase classname="auth" name="flaky-login" time="0.02"><failure message="timeout">boom</failure></testcase>
+    <testcase classname="api" name="stable-endpoint" time="0.03"/>
+  </testsuite>
+</testsuites>
