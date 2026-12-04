@@ -30,6 +30,8 @@ flakeledger ingest report.xml --db ./my.db
 
 Supports JUnit XML (`<testsuite>`/`<testcase>` with `<failure>`/`<error>`/`<flaky>`) and JSON reports. Ingesting also evaluates flakiness and creates quarantine entries automatically.
 
+Note: `ingest` exits `0` regardless of whether the report contains failures — it only reports that the report was parsed and recorded. Flakiness/quarantine decisions are surfaced by `report` (exit `1` when flaky tests need action), so CI pipelines should gate on `report`, not `ingest`.
+
 ### Report
 
 ```bash
@@ -53,7 +55,7 @@ Exit codes (CI-friendly):
 | 1    | flaky tests need quarantine/fix |
 | 2    | usage error |
 
-`--json` emits `{ summary: { total, flaky, quarantined, clean }, verdicts, quarantine, exitCode }`.
+`--json` emits `{ summary: { total, flaky, quarantined, clean }, verdicts, quarantine, exitCode }`. On an empty ledger this is `{ summary: { total: 0, flaky: 0, quarantined: 0, clean: true }, verdicts: [], quarantine: [], exitCode: 0 }` — `total: 0` means no runs have been ingested yet, not that everything is clean.
 
 ### Quarantine
 

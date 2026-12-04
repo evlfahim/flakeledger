@@ -33,5 +33,5 @@ VS Code plugin: wrap @flakeledger/core in a thin extension (commands + status ba
 - [x] 11. Write README with install, run, ingest, report, dashboard, and VS Code plugin path
 - [x] 12. Fix README /api/history param name (testName vs test) and align sample data so the README example shows a quarantine action
 - [x] 13. Add --db/env override for the dashboard and document the default ledger path
-- [ ] 14. Document that ingest exits 0 regardless of failures and that report --json on empty ledger shows total:0
+- [x] 14. Document that ingest exits 0 regardless of failures and that report --json on empty ledger shows total:0
 - [ ] 15. Add a sample report exercising the quarantine action and verify dashboard main.ts/README consistency
