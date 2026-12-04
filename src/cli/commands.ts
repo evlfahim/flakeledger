@@ -8,6 +8,10 @@ export interface CliContext {
   err: (s: string) => void;
 }
 
+export const EXIT_CLEAN = 0;
+export const EXIT_FLAKY = 1;
+export const EXIT_USAGE = 2;
+
 export function cmdIngest(file: string, ctx: CliContext): number {
   const content = readFileSync(file, 'utf8');
   const run = parseReport(content, file);
@@ -16,11 +20,11 @@ export function cmdIngest(file: string, ctx: CliContext): number {
     const id = ledger.addRun(run);
     ledger.syncAllQuarantine();
     if (ctx.json) {
-      ctx.out(JSON.stringify({ runId: id, source: run.source, suite: run.suite, results: run.results.length }, null, 2));
+      ctx.out(JSON.stringify({ runId: id, source: run.source, suite: run.suite ?? null, results: run.results.length }, null, 2));
     } else {
       ctx.out(`ingested run #${id} (${run.results.length} results) from ${run.source}`);
     }
-    return 0;
+    return EXIT_CLEAN;
   } finally {
     ledger.close();
   }
@@ -30,10 +34,23 @@ export function cmdReport(ctx: CliContext): number {
   const ledger = new Ledger({ path: ctx.ledgerPath });
   try {
     ledger.syncAllQuarantine();
-    const verdicts = ledger.getAllVerdicts().filter((v) => v.action !== 'ok');
+    const all = ledger.getAllVerdicts();
+    const verdicts = all.filter((v) => v.action !== 'ok');
     const quarantine = ledger.getQuarantine(false);
+    const exitCode = verdicts.length > 0 ? EXIT_FLAKY : EXIT_CLEAN;
+
     if (ctx.json) {
-      ctx.out(JSON.stringify({ verdicts, quarantine }, null, 2));
+      ctx.out(JSON.stringify({
+        summary: {
+          total: all.length,
+          flaky: verdicts.length,
+          quarantined: quarantine.length,
+          clean: verdicts.length === 0,
+        },
+        verdicts,
+        quarantine,
+        exitCode,
+      }, null, 2));
     } else {
       if (verdicts.length === 0) {
         ctx.out('No flaky tests.');
@@ -50,7 +67,7 @@ export function cmdReport(ctx: CliContext): number {
         }
       }
     }
-    return verdicts.length > 0 ? 1 : 0;
+    return exitCode;
   } finally {
     ledger.close();
   }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cmdIngest, cmdReport } from './commands.js';
+import { cmdIngest, cmdReport, EXIT_USAGE } from './commands.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -24,10 +24,10 @@ const ctx = {
 
 function usage(): never {
   console.error('Usage: flakeledger <ingest <report.xml|json>|report> [--db <path>] [--json]');
-  process.exit(2);
+  process.exit(EXIT_USAGE);
 }
 
-let code = 2;
+let code = EXIT_USAGE;
 try {
   if (cmd === 'ingest') {
     const file = rest[0];
@@ -40,6 +40,6 @@ try {
   }
 } catch (e: any) {
   console.error(`error: ${e.message}`);
-  code = 2;
+  code = EXIT_USAGE;
 }
 process.exit(code);
