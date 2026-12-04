@@ -10,7 +10,16 @@ const WEB_ROOT = join(__dirname, '..', '..', 'dist', 'web');
 const DEV_ROOT = join(__dirname);
 const root = existsSync(WEB_ROOT) ? WEB_ROOT : DEV_ROOT;
 const port = Number(process.env.PORT ?? 4173);
-const dbPath = process.env.FLAKELEDGER_DB ?? 'flakeledger.db';
+
+function argValue(flag: string): string | undefined {
+  const argv = process.argv.slice(2);
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === flag && argv[i + 1]) return argv[i + 1];
+    if (argv[i].startsWith(flag + '=')) return argv[i].slice(flag.length + 1);
+  }
+  return undefined;
+}
+const dbPath = argValue('--db') ?? process.env.FLAKELEDGER_DB ?? 'flakeledger.db';
 
 const MIME: Record<string, string> = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',

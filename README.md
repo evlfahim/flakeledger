@@ -64,7 +64,11 @@ Quarantined tests re-run and auto-release after N consecutive passes (`ledger.sy
 ```bash
 npm run build:web
 npm run dashboard            # serves on http://localhost:4173 (PORT env to override)
+npm run dashboard -- --db ./my.db   # custom ledger path
+FLAKELEDGER_DB=./my.db npm run dashboard
 ```
+
+The dashboard reads the same ledger as the CLI. Default ledger path is `flakeledger.db` in the current working directory (override with `--db <path>` or the `FLAKELEDGER_DB` env var). The default is relative to the directory you start the dashboard from, so run it from the same directory as your CLI commands (or pass `--db`) to avoid silently reading a different ledger.
 
 The dashboard shows:
 - summary cards (total / flaky / quarantined / clean)
