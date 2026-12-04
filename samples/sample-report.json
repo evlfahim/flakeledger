@@ -1,0 +1,12 @@
+{
+  "suite": "sample-json",
+  "results": [
+    { "name": "stable-endpoint", "className": "api", "status": "pass", "durationMs": 30 },
+    { "name": "flaky-login", "className": "auth", "status": "fail", "durationMs": 20, "message": "timeout" },
+    { "name": "flaky-login", "className": "auth", "status": "pass", "durationMs": 18 },
+    { "name": "flaky-login", "className": "auth", "status": "pass", "durationMs": 22 },
+    { "name": "flaky-login", "className": "auth", "status": "fail", "durationMs": 19, "message": "timeout" },
+    { "name": "flaky-login", "className": "auth", "status": "pass", "durationMs": 21 },
+    { "name": "flaky-login", "className": "auth", "status": "fail", "durationMs": 20, "message": "timeout" }
+  ]
+}

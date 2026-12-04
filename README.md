@@ -21,9 +21,8 @@ The CLI is exposed as `flakeledger` (via the `bin` entry) or run with `npm run c
 ### Ingest a test report
 
 ```bash
-flakeledger ingest samples/sample-junit.xml
-# or JSON:
-flakeledger ingest report.json
+flakeledger ingest samples/sample-junit.xml   # JUnit XML
+flakeledger ingest samples/sample-report.json # JSON
 # custom ledger path:
 flakeledger ingest report.xml --db ./my.db
 ```
@@ -45,7 +44,7 @@ Example output:
 QUARANTINE  flaky-login (auth) — flaky (fail rate 50%, retry-pass 100%) [score 0.40]
 ```
 
-(after ingesting `samples/sample-junit.xml` a few times — the sample exercises the quarantine action)
+Both `samples/sample-junit.xml` and `samples/sample-report.json` exercise the quarantine action (`flaky-login`, fail rate 50%, score 0.35–0.40).
 
 Exit codes (CI-friendly):
 
@@ -73,7 +72,7 @@ FLAKELEDGER_DB=./my.db npm run dashboard
 The dashboard reads the same ledger as the CLI. Default ledger path is `flakeledger.db` in the current working directory (override with `--db <path>` or the `FLAKELEDGER_DB` env var). The default is relative to the directory you start the dashboard from, so run it from the same directory as your CLI commands (or pass `--db`) to avoid silently reading a different ledger.
 
 The dashboard shows:
-- summary cards (total / flaky / quarantined / clean)
+- summary cards (total / flaky / quarantined / runs)
 - flaky tests ranked by score with a single action button (Quarantine / Fix) and expandable history
 - quarantine list with release progress
 - recent runs
