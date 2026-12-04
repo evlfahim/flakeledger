@@ -24,7 +24,7 @@ VS Code plugin: wrap @flakeledger/core in a thin extension (commands + status ba
 - [x] 2. Define the core types (TestRun, TestResult, FlakyVerdict) and a SQLite schema for runs and quarantine state
 - [x] 3. Implement ledger.addRun() and ledger.getHistory() with unit tests
 - [x] 4. Implement flakiness scoring (fail rate, retry-pass rate, streaks) with unit tests
-- [ ] 5. Implement quarantine/release logic: quarantine on threshold, auto-release after N consecutive passes
+- [x] 5. Implement quarantine/release logic: quarantine on threshold, auto-release after N consecutive passes
 - [ ] 6. Add CLI: flakeledger ingest <report.xml|json> and flakeledger report, printing one verdict line per flaky test
 - [ ] 7. Add machine-readable JSON output and CI exit codes (0 clean, 1 flaky-quarantine-needed)
 - [ ] 8. Build local web dashboard (Vite + vanilla TS or React) reading the same SQLite ledger
