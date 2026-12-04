@@ -21,7 +21,7 @@ VS Code plugin: wrap @flakeledger/core in a thin extension (commands + status ba
 
 ## Steps
 - [x] 1. npm init and set up TypeScript, vitest, and a src/core + src/cli + src/web layout
-- [ ] 2. Define the core types (TestRun, TestResult, FlakyVerdict) and a SQLite schema for runs and quarantine state
+- [x] 2. Define the core types (TestRun, TestResult, FlakyVerdict) and a SQLite schema for runs and quarantine state
 - [ ] 3. Implement ledger.addRun() and ledger.getHistory() with unit tests
 - [ ] 4. Implement flakiness scoring (fail rate, retry-pass rate, streaks) with unit tests
 - [ ] 5. Implement quarantine/release logic: quarantine on threshold, auto-release after N consecutive passes

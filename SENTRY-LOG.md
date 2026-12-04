@@ -1,0 +1,1 @@
+- 2026-12-05 02:01 Step 1 done: Set up FlakeLedger TypeScript/Node project: npm init with ESM package, src/core + src/cli + src/web layout, tsconfig (NodeNext, strict, declarations), vitest config, vite config for web, better-sqlite3 dependency, tsx/vite dev tooling. Verified: typecheck passes, vitest runs (1 smoke test), tsc build emits dist/, vite builds src/web.
