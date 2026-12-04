@@ -40,8 +40,10 @@ flakeledger report --json     # machine-readable output
 Example output:
 
 ```
-flaky-login  score=0.62  action=quarantine  (fail rate 0.50, retry-pass 0.40)
+QUARANTINE  flaky-login (auth) — flaky (fail rate 50%, retry-pass 100%) [score 0.40]
 ```
+
+(after ingesting `samples/sample-junit.xml` a few times — the sample exercises the quarantine action)
 
 Exit codes (CI-friendly):
 
@@ -70,7 +72,7 @@ The dashboard shows:
 - quarantine list with release progress
 - recent runs
 
-API endpoints (same ledger): `GET /api/data`, `GET /api/history?test=<name>`, `POST /api/quarantine`, `POST /api/release`, `POST /api/sync`.
+API endpoints (same ledger): `GET /api/data`, `GET /api/history?testName=<name>`, `POST /api/quarantine`, `POST /api/release`, `POST /api/sync`.
 
 ## Library (@flakeledger/core)
 
