@@ -173,6 +173,18 @@ export class Ledger {
     return verdict;
   }
 
+
+  listTests(): Array<{ name: string; className?: string }> {
+    const rows = this.db.prepare(
+      'SELECT DISTINCT test_name, class_name FROM results ORDER BY test_name ASC'
+    ).all() as any[];
+    return rows.map((r) => ({ name: r.test_name, className: r.class_name ?? undefined }));
+  }
+
+  getAllVerdicts(): import('./types.js').FlakyVerdict[] {
+    return this.listTests().map((t) => computeFlakiness(this.getHistory(t.name, t.className)));
+  }
+
   close(): void {
     this.db.close();
   }
